@@ -57,10 +57,9 @@ jobs:
           container-name: ${{ env.CONTAINER_NAME }}
           image: ${{ steps.build-image.outputs.image }}
 
-      - name: Deploy to ECS
-        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
-        with:
-          task-definition: ${{ steps.render.outputs.task-definition }}
-          service: ${{ env.ECS_SERVICE }}
-          cluster: ${{ env.ECS_CLUSTER }}
-          wait-for-service-stability: true
+      - name: Deploy to EKS
+        run: |
+          aws eks update-kubeconfig --name todo --region $AWS_REGION
+          kubectl set image deployment/todo todo-app=${{ steps.build-image.outputs.image }}
+          kubectl rollout status deployment/todo --timeout=180s
+
